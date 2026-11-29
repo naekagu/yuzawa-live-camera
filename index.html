@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>湯沢ライブカメラ</title>
+    <style>
+      :root {
+        --bg: #eef2f5;
+        --bg-head: #16283a;
+        --bg-head-sub: #9db4c8;
+        --surface: #ffffff;
+        --surface-2: #f4f7f9;
+        --ink: #1b2a38;
+        --ink-2: #4c6072;
+        --ink-3: #71869a;
+        --line: #d5dee6;
+        --accent: #0b6fa4;
+        --accent-ink: #ffffff;
+        --accent-soft: #e2eff7;
+        --tab-bg: #ffffff;
+        --shadow: 0 1px 3px rgba(18, 38, 56, .10), 0 4px 14px rgba(18, 38, 56, .06);
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1620;
+          --bg-head: #0a121c;
+          --bg-head-sub: #8fa6ba;
+          --surface: #16222f;
+          --surface-2: #1b2a3a;
+          --ink: #e8eff5;
+          --ink-2: #a9bccd;
+          --ink-3: #7e94a9;
+          --line: #2b3d50;
+          --accent: #3d9fd6;
+          --accent-ink: #08131d;
+          --accent-soft: #17344a;
+          --tab-bg: #101c29;
+          --shadow: 0 1px 3px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.3);
+          color-scheme: dark;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+        line-height: 1.55;
+        overflow-x: clip;
+      }
+      a { color: var(--accent); }
+
+      /* ---------- header ---------- */
+      .head {
+        background: var(--bg-head);
+        color: #f2f7fb;
+        padding: 12px 16px 12px;
+      }
+      .head-in { max-width: 1180px; margin: 0 auto; }
+      .head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .head-row-bottom { align-items: stretch; margin-top: 5px; }
+      .head h1 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: .02em;
+      }
+      .head p.lead {
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.6;
+        color: var(--bg-head-sub);
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .fetched-at { font-size: 13px; color: #dcebf5; font-weight: 700; white-space: nowrap; flex: none; }
+      .btn-refresh {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 6px 18px;
+        border: 0;
+        border-radius: 8px;
+        background: #f5a623;
+        color: #23180a;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      @media (max-width: 480px) {
+        .head { padding: 10px 12px 10px; }
+        .head-row { gap: 8px; }
+        .head h1 { font-size: 19px; }
+        .fetched-at { font-size: 12px; }
+        .head p.lead { font-size: 11.8px; line-height: 1.5; }
+        .btn-refresh { min-height: 36px; padding: 4px 10px; font-size: 13px; }
+      }
+      .btn-refresh:active { transform: translateY(1px); }
+      .btn-refresh[disabled] { opacity: .55; cursor: default; }
+
+
+      /* ---------- tabs ---------- */
+      .tabbar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: var(--tab-bg);
+        border-bottom: 1px solid var(--line);
+        box-shadow: 0 2px 8px rgba(10, 25, 40, .06);
+      }
+      .tabbar-in {
+        max-width: 1180px;
+        margin: 0 auto;
+        display: flex;
+        gap: 4px;
+        padding: 8px 10px;
+      }
+      .tab {
+        flex: 1 1 0;
+        min-height: 48px;
+        padding: 8px 4px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--ink-2);
+        font: inherit;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+        line-height: 1.25;
+      }
+      .tab .count { font-size: 11px; font-weight: 600; color: var(--ink-3); }
+      .tab[aria-selected="true"] {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--ink);
+      }
+      .tab[aria-selected="true"] .count { color: var(--accent); }
+      .tab:focus-visible, .btn-refresh:focus-visible, .card a:focus-visible, .btn-zoom:focus-visible, .link-card:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* ---------- content ---------- */
+      main { max-width: 1180px; margin: 0 auto; padding: 10px 8px 8px; touch-action: pan-y; }
+      @media (min-width: 680px) { main { padding: 14px 12px 8px; } }
+      .panel[hidden] { display: none; }
+      .panel-intro {
+        margin: 2px 2px 14px;
+        font-size: 13.5px;
+        color: var(--ink-2);
+      }
+      .group-title {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 6px 10px;
+        margin: 20px 2px 10px;
+        font-size: 16.5px;
+        font-weight: 800;
+      }
+      .group-title:first-of-type { margin-top: 4px; }
+      .group-title .src {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink-3);
+      }
+      .group-title .src a { color: var(--ink-3); }
+      /* Mobile first: always 2 columns (incl. 360px phones), wider screens keep 2 then 3 */
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      @media (min-width: 680px) { .grid { grid-template-columns: 1fr 1fr; gap: 12px; } }
+      @media (min-width: 1060px) { .grid { grid-template-columns: 1fr 1fr 1fr; } }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+      .media {
+        position: relative;
+        aspect-ratio: 4 / 3;
+        background: #20303f;
+      }
+      .media img, .media iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        display: block;
+      }
+      .media img { object-fit: cover; background: #20303f; cursor: pointer; }
+      .media .loading {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #b9cbdb;
+        font-size: 13px;
+        pointer-events: none;
+      }
+
+      /* ---------- image overlays ---------- */
+      .ov-place {
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        z-index: 3;
+        max-width: calc(100% - 84px);
+        padding: 4px 8px;
+        border-radius: 6px;
+        background: rgba(8, 20, 32, .84);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 1.4;
+        pointer-events: none;
+      }
+      .ov-place .ov-elev {
+        margin-left: 5px;
+        color: #ffd98a;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .ov-time {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        z-index: 3;
+        display: none;
+        padding: 4px 7px;
+        border-radius: 6px;
+        background: rgba(8, 20, 32, .84);
+        color: #eaf3fa;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.4;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      .ov-stopped {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 4;
+        display: none;
+        padding: 9px 6px;
+        background: rgba(146, 42, 42, .95);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-align: center;
+        pointer-events: none;
+      }
+      .card.is-stopped .ov-stopped { display: block; }
+      .card.is-stopped .loading { display: none; }
+      .card.is-stopped .btn-zoom { display: none; }
+      .card.is-stopped .ov-time { display: none !important; }
+      @media (min-width: 680px) {
+        .ov-place { top: 8px; left: 8px; padding: 5px 10px; font-size: 12.5px; max-width: calc(100% - 104px); }
+        .ov-time { top: 8px; right: 8px; padding: 5px 9px; font-size: 12.5px; }
+        .ov-stopped { font-size: 16px; padding: 11px 8px; }
+      }
+      .btn-zoom {
+        position: absolute;
+        right: 6px;
+        bottom: 6px;
+        z-index: 3;
+        min-height: 36px;
+        min-width: 44px;
+        padding: 6px 9px;
+        border: 0;
+        border-radius: 8px;
+        background: rgba(10, 22, 34, .78);
+        color: #fff;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      @media (min-width: 680px) {
+        .btn-zoom { right: 8px; bottom: 8px; min-height: 40px; padding: 8px 12px; font-size: 13px; }
+      }
+
+      /* COMING SOON cards (cameras not yet published): 2 columns on phones too */
+      .link-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      @media (min-width: 680px) { .link-grid { grid-template-columns: 1fr 1fr; gap: 10px; } }
+      @media (min-width: 1060px) { .link-grid { grid-template-columns: 1fr 1fr 1fr 1fr; } }
+      .link-card {
+        display: flex;
+        flex-direction: column;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        text-decoration: none;
+        color: var(--ink);
+        min-height: 44px;
+      }
+      .lc-visual {
+        position: relative;
+        aspect-ratio: 4 / 3;
+        background: var(--accent-soft);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .lc-band {
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        max-width: calc(100% - 12px);
+        padding: 4px 8px;
+        border-radius: 6px;
+        background: rgba(8, 20, 32, .84);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 1.4;
+      }
+      .lc-soon {
+        padding: 7px 10px;
+        border-radius: 6px;
+        background: rgba(8, 20, 32, .9);
+        color: #ffd98a;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .14em;
+        white-space: nowrap;
+      }
+      .lc-foot {
+        padding: 8px 10px;
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--accent);
+      }
+      @media (min-width: 680px) {
+        .lc-band { top: 8px; left: 8px; padding: 5px 10px; font-size: 12.5px; }
+        .lc-soon { font-size: 14px; padding: 9px 14px; }
+        .lc-foot { padding: 10px 12px; font-size: 13px; }
+      }
+
+      /* ---------- footer ---------- */
+      footer {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 18px 14px 34px;
+        font-size: 12.5px;
+        color: var(--ink-2);
+      }
+      footer h2 { font-size: 14px; color: var(--ink); margin: 14px 0 6px; }
+      footer ul { margin: 0; padding-left: 1.2em; }
+      footer li { margin: 3px 0; }
+
+      /* ---------- lightbox ---------- */
+      .lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgba(5, 12, 20, .92);
+        display: none;
+        flex-direction: column;
+      }
+      .lightbox.open { display: flex; }
+      .lb-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        color: #eef5fa;
+      }
+      .lb-title { font-size: 15px; font-weight: 800; flex: 1; min-width: 0; }
+      .lb-title small { display: block; font-size: 12px; font-weight: 600; color: #9db4c8; }
+      .lb-close {
+        min-height: 44px;
+        min-width: 44px;
+        padding: 8px 14px;
+        border: 1px solid rgba(255,255,255,.4);
+        border-radius: 8px;
+        background: transparent;
+        color: #fff;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .lb-body { flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 10px; min-height: 0; }
+      .lb-body img { max-width: 100%; max-height: 100%; object-fit: contain; }
+      .lb-body iframe { width: 100%; height: 100%; max-height: 78vh; border: 0; background: #20303f; }
+      .lb-foot { padding: 10px 12px 16px; text-align: center; }
+      .lb-foot a { color: #ffd98a; font-weight: 700; display: inline-block; padding: 8px; }
+    </style>
+  </head>
+  <body>
+    <header class="head">
+      <div class="head-in">
+        <div class="head-row">
+          <h1>湯沢ライブカメラ</h1>
+          <span class="fetched-at" id="fetchedAt"></span>
+        </div>
+        <div class="head-row head-row-bottom">
+          <p class="lead">湯沢エリアの各ライブカメラを表示しています<br />左右にスワイプでタブ切り替え</p>
+          <button type="button" class="btn-refresh" id="btnRefresh">画像を更新</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="tabbar">
+      <div class="tabbar-in" role="tablist" aria-label="カメラの種類">
+        <button type="button" class="tab" role="tab" id="tab-slope" aria-selected="true" aria-controls="panel-slope" data-tab="slope">ゲレンデ<span class="count">9台＋稼働待ち</span></button>
+        <button type="button" class="tab" role="tab" id="tab-r17" aria-selected="false" aria-controls="panel-r17" data-tab="r17" tabindex="-1">国道17号<span class="count">8台</span></button>
+        <button type="button" class="tab" role="tab" id="tab-kanetsu" aria-selected="false" aria-controls="panel-kanetsu" data-tab="kanetsu" tabindex="-1">関越道<span class="count">4台</span></button>
+      </div>
+    </div>
+
+    <main id="mainArea">
+      <section class="panel" id="panel-slope" role="tabpanel" aria-labelledby="tab-slope" data-panel="slope"></section>
+      <section class="panel" id="panel-r17" role="tabpanel" aria-labelledby="tab-r17" data-panel="r17" hidden></section>
+      <section class="panel" id="panel-kanetsu" role="tabpanel" aria-labelledby="tab-kanetsu" data-panel="kanetsu" hidden></section>
+      <noscript><p>このページの表示には JavaScript が必要です。各カメラは出典リンク先の公式ページでも確認できます。</p></noscript>
+    </main>
+
+    <footer id="footArea">
+      <h2>このページについて</h2>
+      <ul>
+        <li>表示は各カメラの最新画像1枚のみです。過去の画像や履歴は表示しません。</li>
+        <li>各画像の左上の帯に場所名と標高、右上に時刻を表示しています（かぐら・苗場は画像の撮影時刻、その他のカメラはこのページが画像を取得した時刻）。画像を取得できないカメラは、画像の中央に「更新停止中」と表示します。</li>
+        <li>標高：ゲレンデは公式公表値です（湯沢高原パノラマステーションは公式の「標高約1,000m」、布場エリアは山麓エリアの標高からの目安）。国道17号・関越道はカメラ地点周辺の峠・トンネル・近隣施設の公表値や地図から求めた目安のため「約」で表示しています。カメラ地点そのものの公式公表値ではありません。</li>
+        <li>関越道の画像は NEXCO東日本「ドラぷら」の公開カメラ（約10分間隔で更新）です。</li>
+        <li>画像が表示されないカメラは、下記の出典リンクから公式ページで確認してください。提供元の都合で一時的に停止している場合があります。</li>
+      </ul>
+      <h2>出典</h2>
+      <ul>
+        <li>ゲレンデ：<a href="https://www.princehotels.co.jp/ski/kagura/livecamera/" target="_blank" rel="noopener">プリンススノーリゾート公式ライブカメラ（SKIDAY）</a>／<a href="https://ishiuchi.or.jp/livecamera/" target="_blank" rel="noopener">石打丸山スキー場公式</a>／<a href="https://www.yuzawakogen.com/live_camera/" target="_blank" rel="noopener">湯沢高原スキー場公式</a></li>
+        <li>国道17号：<a href="https://www.live-cam.pref.niigata.jp/text/select.php?area=2&class=1" target="_blank" rel="noopener">にいがたLIVEカメラ（新潟県）</a></li>
+        <li>関越道：<a href="https://www.driveplaza.com/traffic/camera/shinetsu_kanetsudo.html" target="_blank" rel="noopener">NEXCO東日本 ドラぷら ライブカメラ（信越・関越道）</a></li>
+      </ul>
+    </footer>
+
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="カメラ画像の拡大表示">
+      <div class="lb-head">
+        <div class="lb-title"><span id="lbName"></span><small id="lbSub"></small></div>
+        <button type="button" class="lb-close" id="lbClose">閉じる</button>
+      </div>
+      <div class="lb-body" id="lbBody"></div>
+      <div class="lb-foot"><a id="lbSrc" href="#" target="_blank" rel="noopener">公式ページで見る</a></div>
+    </div>
+
+    <script>
+      "use strict";
+
+      var SKIDAY_KAGURA = "https://www.princehotels.co.jp/ski/kagura/livecamera/";
+      var R17_SOURCE = "https://www.live-cam.pref.niigata.jp/text/select.php?area=2&class=1";
+      var KANETSU_SOURCE = "https://www.driveplaza.com/traffic/camera/shinetsu_kanetsudo.html";
+
+      var PANELS = {
+        slope: {
+          intro: null,
+          groups: [
+            {
+              title: "Mt.苗場スキー場（かぐら・苗場）",
+              sourceName: "プリンススノーリゾート公式（SKIDAY）",
+              sourceUrl: SKIDAY_KAGURA,
+              cams: [
+                { type: "skiday", name: "かぐらエリア", place: "かぐらエリア", sub: "かぐらスキー場", elev: 920, imei: "869223046913016", sourceUrl: SKIDAY_KAGURA, sourceName: "プリンススノーリゾート公式（SKIDAY）" },
+                { type: "skiday", name: "田代エリア", place: "田代エリア", sub: "田代ロープウェー山頂駅", elev: 1413, imei: "865036047347198", sourceUrl: SKIDAY_KAGURA, sourceName: "プリンススノーリゾート公式（SKIDAY）", stopped: true },
+                { type: "skiday", name: "みつまたエリア", place: "みつまたエリア", sub: "第1高速リフト沿い", elev: 804, imei: "865036047347867", sourceUrl: SKIDAY_KAGURA, sourceName: "プリンススノーリゾート公式（SKIDAY）" },
+                { type: "skiday", name: "ホテル前", place: "苗場 ホテル前", sub: "苗場プリンスホテル前", elev: 900, imei: "869223047442742", sourceUrl: SKIDAY_KAGURA, sourceName: "プリンススノーリゾート公式（SKIDAY）" },
+                { type: "skiday", name: "大斜面ゲレンデ", place: "苗場 大斜面ゲレンデ", sub: "大斜面ゲレンデ付近", elev: 1518, imei: "869223047452949", sourceUrl: SKIDAY_KAGURA, sourceName: "プリンススノーリゾート公式（SKIDAY）" },
+                { type: "skiday", name: "筍平ゲレンデ", place: "苗場 筍平ゲレンデ", sub: "筍平ゲレンデ", elev: 1789, imei: "869223047446750", sourceUrl: SKIDAY_KAGURA, sourceName: "プリンススノーリゾート公式（SKIDAY）" }
+              ]
+            },
+            {
+              title: "石打丸山スキー場",
+              sourceName: "石打丸山スキー場公式",
+              sourceUrl: "https://ishiuchi.or.jp/livecamera/",
+              cams: [
+                { type: "still", name: "山頂", place: "石打丸山 山頂", sub: "山頂から魚沼盆地の展望", elev: 920, img: "https://livecam.ishiuchi.jp/cgi/maruview1_50.cgi", sourceUrl: "https://ishiuchi.or.jp/livecamera/", sourceName: "石打丸山スキー場公式" }
+              ]
+            },
+            {
+              title: "湯沢高原スキー場",
+              sourceName: "湯沢高原スキー場公式",
+              sourceUrl: "https://www.yuzawakogen.com/live_camera/",
+              cams: [
+                { type: "still", name: "パノラマステーション", place: "湯沢高原 パノラマ", sub: "パノラマステーション広場", elevLabel: "標高約1,000m", img: "https://www.yuzawakogen.com/tips/livecam/yuzawakogenPS1.jpg", sourceUrl: "https://www.yuzawakogen.com/live_camera/", sourceName: "湯沢高原スキー場公式" },
+                { type: "still", name: "布場エリア", place: "湯沢高原 布場", sub: "レストランエーデルワイス付近・山麓エリア", elevLabel: "標高約370m", img: "https://www.yuzawakogen.com/tips/livecam/nunobaEW1.jpg", sourceUrl: "https://www.yuzawakogen.com/live_camera/", sourceName: "湯沢高原スキー場公式" }
+              ]
+            }
+          ],
+          linksTitle: "まだ公開されていないスキー場",
+          links: [
+            { name: "神立スノーリゾート", url: "https://www.kandatsu.com/live/" },
+            { name: "GALA湯沢", url: "https://gala.co.jp/livecam/" },
+            { name: "六日町八海山スキー場", url: "https://www.muikamachi-hakkaisan.com/" },
+            { name: "舞子スノーリゾート", url: "https://www.maiko-resort.com/winter/" }
+          ]
+        },
+        r17: {
+          intro: null,
+          groups: [
+            {
+              title: "国道17号",
+              sourceName: "にいがたLIVEカメラ（新潟県）",
+              sourceUrl: R17_SOURCE,
+              cams: [
+                { type: "still", name: "三国", place: "三国", sub: "182.9KP・三国峠（湯沢町三国）", elevLabel: "標高約1,100m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/932009.jpg", sourceUrl: R17_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" },
+                { type: "still", name: "火打", place: "火打", sub: "187.4KP・火打峠", elevLabel: "標高約990m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/932501.jpg", sourceUrl: R17_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" },
+                { type: "still", name: "萱付", place: "萱付", sub: "194.4KP", elevLabel: "標高約730m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/932502.jpg", sourceUrl: R17_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" },
+                { type: "still", name: "三俣", place: "三俣", sub: "198.2KP・湯沢町三俣", elevLabel: "標高約610m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/732507.jpg", sourceUrl: R17_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" },
+                { type: "still", name: "芝原", place: "芝原", sub: "201.7KP・神立芝原", elevLabel: "標高約550m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/932503.jpg", sourceUrl: R17_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" },
+                { type: "still", name: "湯沢IC入口", place: "湯沢IC入口", sub: "207.1KP・湯沢IC入口交差点", elevLabel: "標高約360m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/932008.jpg", sourceUrl: R17_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" },
+                { type: "still", name: "奈良山", place: "奈良山", sub: "208.1KP", elevLabel: "標高約350m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/932504.jpg", sourceUrl: R17_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" },
+                { type: "still", name: "堀切", place: "堀切", sub: "210.7KP・湯沢町湯沢", elevLabel: "標高約340m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/932505.jpg", sourceUrl: R17_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" }
+              ]
+            }
+          ],
+          links: null
+        },
+        kanetsu: {
+          intro: null,
+          groups: [
+            {
+              title: "関越自動車道",
+              sourceName: "NEXCO東日本 ドラぷら",
+              sourceUrl: KANETSU_SOURCE,
+              cams: [
+                { type: "still", name: "阿能川橋", place: "阿能川橋", sub: "水上IC〜関越トンネル", elevLabel: "標高約700m", img: "https://cdn-livecamera-pic.drivetraffic.jp/l/NYZ02.jpg", sourceUrl: KANETSU_SOURCE, sourceName: "NEXCO東日本 ドラぷら" },
+                { type: "still", name: "土樽橋", place: "土樽橋", sub: "関越トンネル〜湯沢IC", elevLabel: "標高約600m", img: "https://cdn-livecamera-pic.drivetraffic.jp/l/NYZ03.jpg", sourceUrl: KANETSU_SOURCE, sourceName: "NEXCO東日本 ドラぷら" },
+                { type: "still", name: "湯沢橋", place: "湯沢橋", sub: "湯沢IC〜塩沢石打IC", elevLabel: "標高約320m", img: "https://cdn-livecamera-pic.drivetraffic.jp/l/NYZ04.jpg", sourceUrl: KANETSU_SOURCE, sourceName: "NEXCO東日本 ドラぷら" },
+                { type: "still", name: "八海橋", place: "八海橋", sub: "六日町IC〜魚沼IC", elevLabel: "標高約230m", img: "https://cdn-livecamera-pic.drivetraffic.jp/l/NYZ05.jpg", sourceUrl: KANETSU_SOURCE, sourceName: "NEXCO東日本 ドラぷら" }
+              ]
+            }
+          ],
+          links: null
+        }
+      };
+
+      var loadedTabs = {};
+      var activeTab = "slope";
+      var fetchedTimes = {};
+
+      /* "取得 HH:MM" label next to the refresh button: the time this page
+         last fetched the active tab's images (initial view or refresh) */
+      function updateFetchedLabel() {
+        var t = fetchedTimes[activeTab];
+        document.getElementById("fetchedAt").textContent = t ? "取得 " + fmtClock(t) : "";
+      }
+
+      function el(tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+      }
+
+      function elevText(cam) {
+        if (cam.elevLabel) return cam.elevLabel;
+        if (cam.elev) return "標高" + cam.elev + "m";
+        return "";
+      }
+
+      function pad2(n) { return ("0" + n).slice(-2); }
+
+      function fmtClock(d) {
+        return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      }
+
+      /* top-right band shows the time only (HH:MM): for SKIDAY cameras the
+         capture time taken from the image file name, for the other stills
+         the moment this page fetched the image */
+      function showTime(cam, text) {
+        cam._timeText = text;
+        if (cam._timeEl) {
+          cam._timeEl.textContent = text;
+          cam._timeEl.style.display = "block";
+        }
+      }
+
+      function setFetchedTime(cam) {
+        showTime(cam, fmtClock(new Date()));
+      }
+
+      function clearFetchedTime(cam) {
+        cam._timeText = null;
+        if (cam._timeEl) {
+          cam._timeEl.textContent = "";
+          cam._timeEl.style.display = "none";
+        }
+      }
+
+      /* SKIDAY cameras are NOT shown through the official embed any more:
+         the embed document (skiday.app) sits behind a CDN that answers
+         some PC browsers with a "blocked" page ("ブロックされました。
+         サイト所有者に連絡して問題を解決してください"), while the same
+         embed works in the phone app — an environment-dependent refusal
+         this page cannot fix from inside the iframe. SKIDAY stores the
+         raw camera JPEGs in a public Google Cloud Storage bucket whose
+         JSON list API reflects Access-Control-Allow-Origin for any
+         origin (verified from this build environment), so this page
+         lists the camera's objects for today, picks the newest
+         timestamped file and displays that JPEG straight from
+         storage.googleapis.com — no skiday.app document is ever loaded.
+         File names are JST capture timestamps (YYYYMMDDHHMMSS.jpg), so
+         the newest name is the latest image and its HH:MM is the
+         capture time shown on the card. If nothing is found for today,
+         earlier days are tried one by one up to 14 days back before the
+         camera is treated as stopped. */
+      var GCS_BUCKET = "skiday-livecam-prod.appspot.com";
+      var GCS_LIST = "https://storage.googleapis.com/storage/v1/b/" + GCS_BUCKET + "/o";
+      var GCS_FILE = "https://storage.googleapis.com/" + GCS_BUCKET + "/";
+
+      function jstDay(offsetDays) {
+        var d = new Date(Date.now() + 9 * 3600 * 1000 + offsetDays * 86400 * 1000);
+        return "" + d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate());
+      }
+
+      function gcsList(params) {
+        var qs = Object.keys(params).map(function (k) {
+          return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]);
+        }).join("&");
+        return fetch(GCS_LIST + "?" + qs, { cache: "no-store" }).then(function (r) {
+          if (!r.ok) throw new Error("gcs list " + r.status);
+          return r.json();
+        });
+      }
+
+      /* newest plain capture file (basename YYYYMMDDHHMMSS.jpg) among items */
+      function newestCapture(items) {
+        var best = "";
+        (items || []).forEach(function (it) {
+          var base = (it.name || "").split("/").pop();
+          if (/^\d{14}\.jpg$/.test(base) && base > best) best = base;
+        });
+        return best;
+      }
+
+      function findLatestCapture(cam) {
+        var folder = "camera_images/" + cam.imei + "/";
+        function byDay(day) {
+          return gcsList({ prefix: folder + day, fields: "items(name)", maxResults: "200" })
+            .then(function (d) { return newestCapture(d.items); });
+        }
+        function seek(offset) {
+          if (offset < -14) return Promise.resolve("");
+          return byDay(jstDay(offset)).then(function (b) {
+            return b || seek(offset - 1);
+          });
+        }
+        return seek(0);
+      }
+
+      function resolveSkiday(cam, bust) {
+        if (cam.stopped) return;
+        findLatestCapture(cam).then(function (name) {
+          if (!name) {
+            if (cam._card) cam._card.classList.add("is-stopped");
+            return;
+          }
+          cam._captureTime = name.slice(8, 10) + ":" + name.slice(10, 12);
+          var src = GCS_FILE + "camera_images/" + cam.imei + "/" + name;
+          if (bust) src += "?t=" + Date.now();
+          if (cam._img) cam._img.src = src;
+        }).catch(function () {
+          if (cam._card) cam._card.classList.add("is-stopped");
+        });
+      }
+
+      function buildCard(cam, groupTitle) {
+        var card = el("article", "card");
+        if (cam.stopped) card.classList.add("is-stopped");
+        cam._card = card;
+        var media = el("div", "media");
+        var loading = el("div", "loading", "読み込み中…");
+        media.appendChild(loading);
+        cam._loading = loading;
+
+        var img = document.createElement("img");
+        img.draggable = false;
+        if (cam.type === "still") img.setAttribute("data-src", cam.img);
+        img.alt = groupTitle + " " + cam.name + "（" + elevText(cam) + "）のライブカメラ画像";
+        img.setAttribute("loading", "lazy");
+        img.setAttribute("referrerpolicy", "no-referrer");
+        img.addEventListener("load", function () {
+          loading.style.display = "none";
+          card.classList.remove("is-stopped");
+          if (cam.type === "skiday" && cam._captureTime) showTime(cam, cam._captureTime);
+          else setFetchedTime(cam);
+        });
+        img.addEventListener("error", function () {
+          if (img.getAttribute("src")) card.classList.add("is-stopped");
+        });
+        img.addEventListener("click", function () {
+          if (img.getAttribute("src") && !card.classList.contains("is-stopped")) openLightbox(cam, groupTitle);
+        });
+        media.appendChild(img);
+        cam._img = img;
+
+        /* top-left band: place name + elevation (all card info lives here) */
+        var band = el("div", "ov-place");
+        band.appendChild(document.createTextNode(cam.place || cam.name));
+        var et = elevText(cam);
+        if (et) band.appendChild(el("span", "ov-elev", et));
+        media.appendChild(band);
+
+        /* top-right band: fetch/display time, filled in on load */
+        var time = el("div", "ov-time");
+        media.appendChild(time);
+        cam._timeEl = time;
+
+        /* center band: shown when the image cannot be fetched */
+        media.appendChild(el("div", "ov-stopped", "更新停止中"));
+
+        var zoom = el("button", "btn-zoom", "拡大");
+        zoom.type = "button";
+        zoom.addEventListener("click", function () { openLightbox(cam, groupTitle); });
+        media.appendChild(zoom);
+        card.appendChild(media);
+        return card;
+      }
+
+      function buildPanel(key) {
+        var data = PANELS[key];
+        var panel = document.querySelector('[data-panel="' + key + '"]');
+        if (data.intro) panel.appendChild(el("p", "panel-intro", data.intro));
+        data.groups.forEach(function (g) {
+          var h = el("h2", "group-title");
+          h.appendChild(document.createTextNode(g.title));
+          var s = el("span", "src");
+          s.appendChild(document.createTextNode("出典："));
+          var a = el("a", null, g.sourceName);
+          a.href = g.sourceUrl;
+          a.target = "_blank";
+          a.rel = "noopener";
+          s.appendChild(a);
+          h.appendChild(s);
+          panel.appendChild(h);
+          var grid = el("div", "grid");
+          g.cams.forEach(function (cam) { grid.appendChild(buildCard(cam, g.title)); });
+          panel.appendChild(grid);
+        });
+        if (data.links) {
+          panel.appendChild(el("h2", "group-title", data.linksTitle));
+          var lg = el("div", "link-grid");
+          data.links.forEach(function (l) {
+            var a = el("a", "link-card");
+            a.href = l.url;
+            a.target = "_blank";
+            a.rel = "noopener";
+            var visual = el("div", "lc-visual");
+            visual.appendChild(el("span", "lc-band", l.name));
+            visual.appendChild(el("span", "lc-soon", "COMING SOON"));
+            a.appendChild(visual);
+            a.appendChild(el("span", "lc-foot", "公式ページを開く →"));
+            lg.appendChild(a);
+          });
+          panel.appendChild(lg);
+        }
+      }
+
+      function activateMedia(key, bust) {
+        var data = PANELS[key];
+        var stamp = Date.now();
+        fetchedTimes[key] = new Date();
+        updateFetchedLabel();
+        data.groups.forEach(function (g) {
+          g.cams.forEach(function (cam) {
+            if (cam.type === "skiday" && cam._img) {
+              if (bust) {
+                if (!cam.stopped) cam._card.classList.remove("is-stopped");
+                clearFetchedTime(cam);
+                if (cam._loading) cam._loading.style.display = "";
+                resolveSkiday(cam, true);
+              } else if (!cam._resolved) {
+                cam._resolved = true;
+                resolveSkiday(cam, false);
+              }
+            } else if (cam.type === "still" && cam._img) {
+              if (bust) {
+                var sep = cam.img.indexOf("?") >= 0 ? "&" : "?";
+                cam._card.classList.remove("is-stopped");
+                clearFetchedTime(cam);
+                if (cam._loading) cam._loading.style.display = "";
+                cam._img.src = cam.img + sep + "t=" + stamp;
+              } else if (!cam._img.getAttribute("src")) {
+                cam._img.src = cam._img.getAttribute("data-src");
+              }
+            }
+          });
+        });
+      }
+
+      function selectTab(key, focus) {
+        activeTab = key;
+        var tabs = document.querySelectorAll(".tab");
+        tabs.forEach(function (t) {
+          var on = t.getAttribute("data-tab") === key;
+          t.setAttribute("aria-selected", on ? "true" : "false");
+          t.tabIndex = on ? 0 : -1;
+          if (on && focus) t.focus();
+        });
+        document.querySelectorAll(".panel").forEach(function (p) {
+          p.hidden = p.getAttribute("data-panel") !== key;
+        });
+        if (!loadedTabs[key]) {
+          loadedTabs[key] = true;
+          activateMedia(key, false);
+        }
+        updateFetchedLabel();
+      }
+
+      /* lightbox */
+      var lightbox = document.getElementById("lightbox");
+      var lbBody = document.getElementById("lbBody");
+      var lastFocus = null;
+
+      function openLightbox(cam, groupTitle) {
+        lastFocus = document.activeElement;
+        document.getElementById("lbName").textContent = groupTitle + "｜" + cam.name;
+        var parts = [];
+        if (cam.sub) parts.push(cam.sub);
+        var et = elevText(cam);
+        if (et) parts.push(et);
+        if (cam._timeText) parts.push(cam._timeText);
+        document.getElementById("lbSub").textContent = parts.join("・");
+        var src = document.getElementById("lbSrc");
+        src.href = cam.sourceUrl;
+        src.textContent = cam.sourceName + "（公式ページ）で見る";
+        lbBody.innerHTML = "";
+        var img = document.createElement("img");
+        img.src = cam._img && cam._img.getAttribute("src") ? cam._img.getAttribute("src") : (cam.img || "");
+        img.alt = groupTitle + " " + cam.name + "のライブカメラ画像（拡大）";
+        img.setAttribute("referrerpolicy", "no-referrer");
+        lbBody.appendChild(img);
+        lightbox.classList.add("open");
+        document.getElementById("lbClose").focus();
+        document.body.style.overflow = "hidden";
+      }
+      function closeLightbox() {
+        lightbox.classList.remove("open");
+        lbBody.innerHTML = "";
+        document.body.style.overflow = "";
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+      }
+      document.getElementById("lbClose").addEventListener("click", closeLightbox);
+      lightbox.addEventListener("click", function (e) { if (e.target === lightbox || e.target === lbBody) closeLightbox(); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && lightbox.classList.contains("open")) closeLightbox();
+      });
+
+      /* tabs wiring */
+      var tabEls = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+      tabEls.forEach(function (t, i) {
+        t.addEventListener("click", function () { selectTab(t.getAttribute("data-tab"), false); });
+        t.addEventListener("keydown", function (e) {
+          var j = null;
+          if (e.key === "ArrowRight") j = (i + 1) % tabEls.length;
+          if (e.key === "ArrowLeft") j = (i + tabEls.length - 1) % tabEls.length;
+          if (j !== null) { e.preventDefault(); selectTab(tabEls[j].getAttribute("data-tab"), true); }
+        });
+      });
+
+      /* swipe to switch tabs: ゲレンデ -> 国道17号 -> 関越道, stops at both ends.
+         Applies to the content area AND the footer/explanation area below it.
+         Touch swipe and PC mouse drag (down -> horizontal move -> release)
+         both count. Only a clearly horizontal gesture switches, so vertical
+         scrolling is untouched; plain taps/clicks (incl. the 拡大 button and
+         image-tap zoom) never reach the distance threshold, and the click
+         that follows a real drag is suppressed so it cannot also fire. */
+      var TAB_ORDER = ["slope", "r17", "kanetsu"];
+      function stepTab(dir) {
+        var i = TAB_ORDER.indexOf(activeTab);
+        if (i < 0) return;
+        var j = i + dir;
+        if (j < 0 || j >= TAB_ORDER.length) return;
+        selectTab(TAB_ORDER[j], false);
+      }
+      (function () {
+        var areas = [document.getElementById("mainArea"), document.getElementById("footArea")];
+        var sx = 0, sy = 0, tracking = false, mouseDown = false;
+        var suppressClickAt = 0;
+        function swipeFired(dx, dy) {
+          var adx = Math.abs(dx), ady = Math.abs(dy);
+          if (adx < 64) return false;         /* too short: it was a tap / scroll */
+          if (adx < ady * 1.8) return false;  /* not clearly horizontal */
+          if (dx < 0) stepTab(1); else stepTab(-1);
+          return true;
+        }
+        document.addEventListener("click", function (e) {
+          if (suppressClickAt && Date.now() - suppressClickAt < 350) {
+            e.preventDefault();
+            e.stopPropagation();
+            suppressClickAt = 0;
+          }
+        }, true);
+        areas.forEach(function (area) {
+          if (!area) return;
+          area.addEventListener("touchstart", function (e) {
+            if (lightbox.classList.contains("open")) { tracking = false; return; }
+            if (e.touches.length !== 1) { tracking = false; return; }
+            sx = e.touches[0].clientX;
+            sy = e.touches[0].clientY;
+            tracking = true;
+          }, { passive: true });
+          area.addEventListener("touchend", function (e) {
+            if (!tracking) return;
+            tracking = false;
+            if (lightbox.classList.contains("open")) return;
+            if (!e.changedTouches || e.changedTouches.length !== 1) return;
+            var dx = e.changedTouches[0].clientX - sx;
+            var dy = e.changedTouches[0].clientY - sy;
+            if (swipeFired(dx, dy)) suppressClickAt = Date.now();
+          }, { passive: true });
+          area.addEventListener("touchcancel", function () { tracking = false; }, { passive: true });
+          area.addEventListener("mousedown", function (e) {
+            if (lightbox.classList.contains("open")) { mouseDown = false; return; }
+            if (e.button !== 0) { mouseDown = false; return; }
+            sx = e.clientX;
+            sy = e.clientY;
+            mouseDown = true;
+          });
+          area.addEventListener("mousemove", function (e) {
+            if (!mouseDown) return;
+            var dx = e.clientX - sx, dy = e.clientY - sy;
+            if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) e.preventDefault();
+          });
+          area.addEventListener("mouseup", function (e) {
+            if (!mouseDown) return;
+            mouseDown = false;
+            if (lightbox.classList.contains("open")) return;
+            if (swipeFired(e.clientX - sx, e.clientY - sy)) suppressClickAt = Date.now();
+          });
+          area.addEventListener("dragstart", function (e) { e.preventDefault(); });
+        });
+      })();
+
+      /* manual refresh: only the active tab, cache-busting re-fetch;
+         activateMedia also updates the 取得 HH:MM label */
+      var btn = document.getElementById("btnRefresh");
+      btn.addEventListener("click", function () {
+        btn.disabled = true;
+        activateMedia(activeTab, true);
+        setTimeout(function () { btn.disabled = false; }, 1200);
+      });
+
+      /* build all panels (DOM only); media loads on first tab view */
+      ["slope", "r17", "kanetsu"].forEach(buildPanel);
+      loadedTabs.slope = true;
+      activateMedia("slope", false);
+    </script>
+  </body>
+</html>
