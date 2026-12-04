@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316283a'/%3E%3Cpath d='M8 46 L28 20 L38 33 L44 26 L56 46 Z' fill='white'/%3E%3Ccircle cx='47' cy='15' r='6' fill='%23ef4444'/%3E%3C/svg%3E" />
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316283a'/%3E%3Cpath d='M8 46 L28 20 L38 33 L44 26 L56 46 Z' fill='white'/%3E%3Ccircle cx='47' cy='15' r='6' fill='%23ef4444'/%3E%3C/svg%3E" />
-    <meta name="theme-color" content="#16283a" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffd900'/%3E%3Cpath d='M8 46 L28 20 L38 33 L44 26 L56 46 Z' fill='%23111111'/%3E%3Ccircle cx='47' cy='15' r='6' fill='%23e60012'/%3E%3C/svg%3E" />
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffd900'/%3E%3Cpath d='M8 46 L28 20 L38 33 L44 26 L56 46 Z' fill='%23111111'/%3E%3Ccircle cx='47' cy='15' r='6' fill='%23e60012'/%3E%3C/svg%3E" />
+    <meta name="theme-color" content="#ffffff" />
     <title>湯沢ライブカメラ｜かぐら・苗場・石打丸山・湯沢高原と国道17号・関越道の現在の様子</title>
     <meta name="description" content="湯沢エリアのスキー場と道路のライブカメラ最新画像を一覧表示。かぐら・苗場・石打丸山・湯沢高原のゲレンデ、国道17号、関越道の現在の様子がまとめて確認でき、出発前の積雪・天候・路面状況のチェックに役立ちます。各カメラの標高と取得時刻も表示しています。" />
     <meta name="author" content="神楽ガクト（なえかぐチャンネル）" />
@@ -76,40 +76,22 @@
     </script>
     <style>
       :root {
-        --bg: #eef2f5;
-        --bg-head: #16283a;
-        --bg-head-sub: #9db4c8;
+        --bg: #ffffff;
         --surface: #ffffff;
-        --surface-2: #f4f7f9;
-        --ink: #1b2a38;
-        --ink-2: #4c6072;
-        --ink-3: #71869a;
-        --line: #d5dee6;
-        --accent: #0b6fa4;
-        --accent-ink: #ffffff;
-        --accent-soft: #e2eff7;
+        --surface-2: #f7f7f7;
+        --ink: #111111;
+        --ink-2: #444444;
+        --ink-3: #6e6e6e;
+        --line: #d8d8d8;
+        --yellow: #ffd900;
+        --yellow-soft: #fff3a6;
+        --red: #e60012;
+        --red-text: #b3000e;
+        --accent: #e60012;
+        --accent-soft: #fff3a6;
         --tab-bg: #ffffff;
-        --shadow: 0 1px 3px rgba(18, 38, 56, .10), 0 4px 14px rgba(18, 38, 56, .06);
+        --shadow: none;
         color-scheme: light;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #0d1620;
-          --bg-head: #0a121c;
-          --bg-head-sub: #8fa6ba;
-          --surface: #16222f;
-          --surface-2: #1b2a3a;
-          --ink: #e8eff5;
-          --ink-2: #a9bccd;
-          --ink-3: #7e94a9;
-          --line: #2b3d50;
-          --accent: #3d9fd6;
-          --accent-ink: #08131d;
-          --accent-soft: #17344a;
-          --tab-bg: #101c29;
-          --shadow: 0 1px 3px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.3);
-          color-scheme: dark;
-        }
       }
       * { box-sizing: border-box; }
       html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
@@ -151,8 +133,9 @@
 
       /* ---------- header ---------- */
       .head {
-        background: var(--bg-head);
-        color: #f2f7fb;
+        background: var(--yellow);
+        border-bottom: 5px solid var(--red);
+        color: var(--ink);
         padding: 12px 16px 12px;
       }
       .head-in { max-width: 1180px; margin: 0 auto; }
@@ -168,11 +151,11 @@
         margin: 0;
         font-size: 13.5px;
         line-height: 1.6;
-        color: var(--bg-head-sub);
+        color: #333333;
         flex: 1 1 auto;
         min-width: 0;
       }
-      .fetched-at { font-size: 13px; color: #dcebf5; font-weight: 700; white-space: nowrap; flex: none; }
+      .fetched-at { font-size: 13px; color: var(--ink); font-weight: 700; white-space: nowrap; flex: none; }
       .btn-refresh {
         flex: none;
         display: flex;
@@ -182,8 +165,8 @@
         padding: 6px 18px;
         border: 0;
         border-radius: 8px;
-        background: #f5a623;
-        color: #23180a;
+        background: #111111;
+        color: #ffffff;
         font: inherit;
         font-size: 14px;
         font-weight: 800;
@@ -208,8 +191,7 @@
         top: 0;
         z-index: 30;
         background: var(--tab-bg);
-        border-bottom: 1px solid var(--line);
-        box-shadow: 0 2px 8px rgba(10, 25, 40, .06);
+        border-bottom: 3px solid var(--ink);
       }
       .tabbar-in {
         max-width: 1180px;
@@ -222,7 +204,7 @@
         flex: 1 1 0;
         min-height: 48px;
         padding: 8px 4px;
-        border: 1px solid transparent;
+        border: 2px solid var(--line);
         border-radius: 10px;
         background: transparent;
         color: var(--ink-2);
@@ -239,11 +221,11 @@
       }
       .tab .count { font-size: 11px; font-weight: 600; color: var(--ink-3); }
       .tab[aria-selected="true"] {
-        background: var(--accent-soft);
-        border-color: var(--accent);
+        background: var(--bg);
+        border-color: var(--red);
         color: var(--ink);
       }
-      .tab[aria-selected="true"] .count { color: var(--accent); }
+      .tab[aria-selected="true"] .count { color: var(--red-text); }
       .tab:focus-visible, .btn-refresh:focus-visible, .card a:focus-visible, .btn-zoom:focus-visible, .link-card:focus-visible {
         outline: 3px solid var(--accent);
         outline-offset: 2px;
@@ -264,6 +246,11 @@
         flex-wrap: wrap;
         gap: 6px 10px;
         margin: 20px 2px 10px;
+        padding: 7px 12px;
+        background: var(--bg);
+        border: 2.5px solid var(--red);
+        border-radius: 6px;
+        color: var(--ink);
         font-size: 16.5px;
         font-weight: 800;
       }
@@ -271,9 +258,9 @@
       .group-title .src {
         font-size: 12px;
         font-weight: 600;
-        color: var(--ink-3);
+        color: #333333;
       }
-      .group-title .src a { color: var(--ink-3); }
+      .group-title .src a { color: var(--red-text); font-weight: 700; }
       /* Mobile first: always 2 columns (incl. 360px phones), wider screens keep 2 then 3 */
       .grid {
         display: grid;
@@ -285,15 +272,15 @@
 
       .card {
         background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 12px;
+        border: 2px solid var(--ink);
+        border-radius: 10px;
         overflow: hidden;
         box-shadow: var(--shadow);
       }
       .media {
         position: relative;
         aspect-ratio: 4 / 3;
-        background: #20303f;
+        background: #141414;
       }
       .media img, .media iframe {
         position: absolute;
@@ -303,14 +290,14 @@
         border: 0;
         display: block;
       }
-      .media img { object-fit: cover; background: #20303f; cursor: pointer; }
+      .media img { object-fit: cover; background: #141414; cursor: pointer; }
       .media .loading {
         position: absolute;
         inset: 0;
         display: flex;
         align-items: center;
         justify-content: center;
-        color: #b9cbdb;
+        color: #d6d6d6;
         font-size: 13px;
         pointer-events: none;
       }
@@ -323,9 +310,10 @@
         z-index: 3;
         max-width: calc(100% - 84px);
         padding: 4px 8px;
-        border-radius: 6px;
-        background: rgba(8, 20, 32, .84);
-        color: #fff;
+        border: 2px solid var(--red);
+        border-radius: 4px;
+        background: rgba(255, 255, 255, .78);
+        color: var(--ink);
         font-size: 11px;
         font-weight: 800;
         line-height: 1.4;
@@ -333,7 +321,7 @@
       }
       .ov-place .ov-elev {
         margin-left: 5px;
-        color: #ffd98a;
+        color: var(--red-text);
         font-weight: 700;
         white-space: nowrap;
       }
@@ -345,8 +333,8 @@
         display: none;
         padding: 4px 7px;
         border-radius: 6px;
-        background: rgba(8, 20, 32, .84);
-        color: #eaf3fa;
+        background: rgba(255, 255, 255, .78);
+        color: var(--ink);
         font-size: 11px;
         font-weight: 700;
         line-height: 1.4;
@@ -362,8 +350,8 @@
         z-index: 4;
         display: none;
         padding: 9px 6px;
-        background: rgba(146, 42, 42, .95);
-        color: #fff;
+        background: rgba(255, 255, 255, .82);
+        color: var(--red-text);
         font-size: 14px;
         font-weight: 800;
         letter-spacing: .14em;
@@ -389,7 +377,7 @@
         padding: 6px 9px;
         border: 0;
         border-radius: 8px;
-        background: rgba(10, 22, 34, .78);
+        background: #111111;
         color: #fff;
         font: inherit;
         font-size: 12px;
@@ -408,8 +396,8 @@
         display: flex;
         flex-direction: column;
         background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 12px;
+        border: 2px solid var(--ink);
+        border-radius: 10px;
         overflow: hidden;
         box-shadow: var(--shadow);
         text-decoration: none;
@@ -419,7 +407,7 @@
       .lc-visual {
         position: relative;
         aspect-ratio: 4 / 3;
-        background: var(--accent-soft);
+        background: var(--surface-2);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -430,9 +418,10 @@
         left: 6px;
         max-width: calc(100% - 12px);
         padding: 4px 8px;
-        border-radius: 6px;
-        background: rgba(8, 20, 32, .84);
-        color: #fff;
+        border: 2px solid var(--red);
+        border-radius: 4px;
+        background: var(--bg);
+        color: var(--ink);
         font-size: 11px;
         font-weight: 800;
         line-height: 1.4;
@@ -440,8 +429,8 @@
       .lc-soon {
         padding: 7px 10px;
         border-radius: 6px;
-        background: rgba(8, 20, 32, .9);
-        color: #ffd98a;
+        background: var(--red);
+        color: #fff;
         font-size: 12px;
         font-weight: 800;
         letter-spacing: .14em;
@@ -467,13 +456,13 @@
         font-size: 12.5px;
         color: var(--ink-2);
       }
-      footer h2 { font-size: 14px; color: var(--ink); margin: 14px 0 6px; }
+      footer h2 { font-size: 14px; color: var(--ink); margin: 14px 0 6px; padding-bottom: 3px; border-bottom: 3px solid var(--red); }
       footer ul { margin: 0; padding-left: 1.2em; }
       footer li { margin: 3px 0; }
       .credit {
         margin-top: 22px;
         padding: 14px 16px;
-        border: 1px solid var(--line);
+        border: 2px solid var(--ink);
         border-radius: 10px;
         background: var(--surface);
         box-shadow: var(--shadow);
@@ -492,7 +481,7 @@
         position: fixed;
         inset: 0;
         z-index: 60;
-        background: rgba(5, 12, 20, .92);
+        background: rgba(0, 0, 0, .94);
         display: none;
         flex-direction: column;
       }
@@ -505,7 +494,7 @@
         color: #eef5fa;
       }
       .lb-title { font-size: 15px; font-weight: 800; flex: 1; min-width: 0; }
-      .lb-title small { display: block; font-size: 12px; font-weight: 600; color: #9db4c8; }
+      .lb-title small { display: block; font-size: 12px; font-weight: 600; color: #bdbdbd; }
       .lb-close {
         min-height: 44px;
         min-width: 44px;
@@ -521,9 +510,9 @@
       }
       .lb-body { flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 10px; min-height: 0; }
       .lb-body img { max-width: 100%; max-height: 100%; object-fit: contain; }
-      .lb-body iframe { width: 100%; height: 100%; max-height: 78vh; border: 0; background: #20303f; }
+      .lb-body iframe { width: 100%; height: 100%; max-height: 78vh; border: 0; background: #141414; }
       .lb-foot { padding: 10px 12px 16px; text-align: center; }
-      .lb-foot a { color: #ffd98a; font-weight: 700; display: inline-block; padding: 8px; }
+      .lb-foot a { color: var(--yellow); font-weight: 700; display: inline-block; padding: 8px; }
     </style>
   </head>
   <body>
@@ -609,12 +598,12 @@
               sourceName: "プリンススノーリゾート公式（SKIDAY）",
               sourceUrl: SKIDAY_KAGURA,
               cams: [
-                { type: "skiday", name: "かぐらエリア", place: "かぐらエリア", sub: "かぐらスキー場", elev: 920, imei: "869223046913016", sourceUrl: SKIDAY_KAGURA, sourceName: "プリンススノーリゾート公式（SKIDAY）" },
+                { type: "skiday", name: "かぐらエリア", place: "かぐらエリア", sub: "かぐらスキー場", elev: 1380, imei: "869223046913016", sourceUrl: SKIDAY_KAGURA, sourceName: "プリンススノーリゾート公式（SKIDAY）" },
                 { type: "skiday", name: "田代エリア", place: "田代エリア", sub: "田代ロープウェー山頂駅", elev: 1413, imei: "865036047347198", sourceUrl: SKIDAY_KAGURA, sourceName: "プリンススノーリゾート公式（SKIDAY）", stopped: true },
                 { type: "skiday", name: "みつまたエリア", place: "みつまたエリア", sub: "第1高速リフト沿い", elev: 804, imei: "865036047347867", sourceUrl: SKIDAY_KAGURA, sourceName: "プリンススノーリゾート公式（SKIDAY）" },
                 { type: "skiday", name: "ホテル前", place: "苗場 ホテル前", sub: "苗場プリンスホテル前", elev: 900, imei: "869223047442742", sourceUrl: SKIDAY_KAGURA, sourceName: "プリンススノーリゾート公式（SKIDAY）" },
                 { type: "skiday", name: "大斜面ゲレンデ", place: "苗場 大斜面ゲレンデ", sub: "大斜面ゲレンデ付近", elev: 1518, imei: "869223047452949", sourceUrl: SKIDAY_KAGURA, sourceName: "プリンススノーリゾート公式（SKIDAY）" },
-                { type: "skiday", name: "筍平ゲレンデ", place: "苗場 筍平ゲレンデ", sub: "筍平ゲレンデ", elev: 1789, imei: "869223047446750", sourceUrl: SKIDAY_KAGURA, sourceName: "プリンススノーリゾート公式（SKIDAY）" }
+                { type: "skiday", name: "筍平ゲレンデ", place: "苗場 筍平ゲレンデ", sub: "筍平ゲレンデ", elev: 1600, imei: "869223047446750", sourceUrl: SKIDAY_KAGURA, sourceName: "プリンススノーリゾート公式（SKIDAY）" }
               ]
             },
             {
