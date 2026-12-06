@@ -341,7 +341,7 @@
         white-space: nowrap;
         pointer-events: none;
       }
-      .ov-stopped {
+      .ov-fail {
         position: absolute;
         left: 0;
         right: 0;
@@ -349,16 +349,32 @@
         transform: translateY(-50%);
         z-index: 4;
         display: none;
+        text-align: center;
+        pointer-events: none;
+      }
+      .ov-stopped {
         padding: 9px 6px;
         background: rgba(255, 255, 255, .82);
         color: var(--red-text);
         font-size: 14px;
         font-weight: 800;
         letter-spacing: .14em;
-        text-align: center;
-        pointer-events: none;
       }
-      .card.is-stopped .ov-stopped { display: block; }
+      .ov-fail-note {
+        margin-top: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+      .ov-fail-note a, .ov-fail-note span {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, .82);
+        color: var(--red-text);
+      }
+      .ov-fail-note a { pointer-events: auto; text-decoration: underline; }
+      .card.is-stopped .ov-fail { display: block; }
       .card.is-stopped .loading { display: none; }
       .card.is-stopped .btn-zoom { display: none; }
       .card.is-stopped .ov-time { display: none !important; }
@@ -366,6 +382,7 @@
         .ov-place { top: 8px; left: 8px; padding: 5px 10px; font-size: 12.5px; max-width: calc(100% - 104px); }
         .ov-time { top: 8px; right: 8px; padding: 5px 9px; font-size: 12.5px; }
         .ov-stopped { font-size: 16px; padding: 11px 8px; }
+        .ov-fail-note { font-size: 13px; }
       }
       .btn-zoom {
         position: absolute;
@@ -535,8 +552,10 @@
     <div class="tabbar">
       <div class="tabbar-in" role="tablist" aria-label="カメラの種類">
         <button type="button" class="tab" role="tab" id="tab-slope" aria-selected="true" aria-controls="panel-slope" data-tab="slope">ゲレンデ<span class="count">9台＋稼働待ち</span></button>
-        <button type="button" class="tab" role="tab" id="tab-r17" aria-selected="false" aria-controls="panel-r17" data-tab="r17" tabindex="-1">国道17号<span class="count">8台</span></button>
+        <button type="button" class="tab" role="tab" id="tab-r17" aria-selected="false" aria-controls="panel-r17" data-tab="r17" tabindex="-1">湯沢<span class="count">8台</span></button>
         <button type="button" class="tab" role="tab" id="tab-kanetsu" aria-selected="false" aria-controls="panel-kanetsu" data-tab="kanetsu" tabindex="-1">関越道<span class="count">4台</span></button>
+        <button type="button" class="tab" role="tab" id="tab-minakami" aria-selected="false" aria-controls="panel-minakami" data-tab="minakami" tabindex="-1">水上<span class="count">21台</span></button>
+        <button type="button" class="tab" role="tab" id="tab-minami" aria-selected="false" aria-controls="panel-minami" data-tab="minami" tabindex="-1">南魚沼<span class="count">13台</span></button>
       </div>
     </div>
 
@@ -544,6 +563,8 @@
       <section class="panel" id="panel-slope" role="tabpanel" aria-labelledby="tab-slope" data-panel="slope"></section>
       <section class="panel" id="panel-r17" role="tabpanel" aria-labelledby="tab-r17" data-panel="r17" hidden></section>
       <section class="panel" id="panel-kanetsu" role="tabpanel" aria-labelledby="tab-kanetsu" data-panel="kanetsu" hidden></section>
+      <section class="panel" id="panel-minakami" role="tabpanel" aria-labelledby="tab-minakami" data-panel="minakami" hidden></section>
+      <section class="panel" id="panel-minami" role="tabpanel" aria-labelledby="tab-minami" data-panel="minami" hidden></section>
       <noscript><p>このページの表示には JavaScript が必要です。各カメラは出典リンク先の公式ページでも確認できます。</p></noscript>
     </main>
 
@@ -554,8 +575,8 @@
       <h2>このページについて</h2>
       <ul>
         <li>表示は各カメラの最新画像1枚のみです。過去の画像や履歴は表示しません。</li>
-        <li>各画像の左上の帯に場所名と標高、右上に時刻を表示しています（かぐら・苗場は画像の撮影時刻、その他のカメラはこのページが画像を取得した時刻）。画像を取得できないカメラは、画像の中央に「更新停止中」と表示します。</li>
-        <li>標高：ゲレンデは公式公表値です（湯沢高原パノラマステーションは公式の「標高約1,000m」、布場エリアは山麓エリアの標高からの目安）。国道17号・関越道はカメラ地点周辺の峠・トンネル・近隣施設の公表値や地図から求めた目安のため「約」で表示しています。カメラ地点そのものの公式公表値ではありません。</li>
+        <li>各画像の左上の帯に場所名と標高、右上に時刻を表示しています（みなかみ町の観測所カメラは画像の撮影時刻、その他のカメラはこのページが画像を取得した時刻）。画像を取得できないカメラは、画像の中央に「更新失敗」と表示します。</li>
+        <li>標高：ゲレンデは公式公表値です（湯沢高原パノラマステーションは公式の「標高約1,000m」、布場エリアは山麓エリアの標高からの目安）。国道17号・南魚沼・関越道・水上はカメラ地点周辺の峠・トンネル・近隣施設の公表値や地図から求めた目安のため「約」で表示しています。カメラ地点そのものの公式公表値ではありません。</li>
         <li>関越道の画像は NEXCO東日本「ドラぷら」の公開カメラ（約10分間隔で更新）です。</li>
         <li>画像が表示されないカメラは、下記の出典リンクから公式ページで確認してください。提供元の都合で一時的に停止している場合があります。</li>
       </ul>
@@ -563,7 +584,9 @@
       <ul>
         <li>ゲレンデ：<a href="https://www.princehotels.co.jp/ski/kagura/livecamera/" target="_blank" rel="noopener">プリンススノーリゾート公式ライブカメラ（SKIDAY）</a>／<a href="https://ishiuchi.or.jp/livecamera/" target="_blank" rel="noopener">石打丸山スキー場公式</a>／<a href="https://www.yuzawakogen.com/live_camera/" target="_blank" rel="noopener">湯沢高原スキー場公式</a></li>
         <li>国道17号：<a href="https://www.live-cam.pref.niigata.jp/text/select.php?area=2&class=1" target="_blank" rel="noopener">にいがたLIVEカメラ（新潟県）</a></li>
+        <li>南魚沼：<a href="https://www.live-cam.pref.niigata.jp/text/camera_select.php?form=1&city=19&area=2&class=1&highway=" target="_blank" rel="noopener">にいがたLIVEカメラ（新潟県）・南魚沼市</a></li>
         <li>関越道：<a href="https://www.driveplaza.com/traffic/camera/shinetsu_kanetsudo.html" target="_blank" rel="noopener">NEXCO東日本 ドラぷら ライブカメラ（信越・関越道）</a></li>
+        <li>水上：<a href="http://157.112.102.76/" target="_blank" rel="noopener">みなかみ町気象情報ライブカメラ</a>／<a href="https://www.ktr.mlit.go.jp/river/cctv/" target="_blank" rel="noopener">国土交通省 関東地方整備局</a>／<a href="https://www.kendobousai-gunma.jp/" target="_blank" rel="noopener">群馬県県土整備部 防災情報</a></li>
       </ul>
       <div class="credit">
         <div class="credit-main">制作・運営：なえかぐチャンネル／神楽ガクト</div>
@@ -587,7 +610,11 @@
 
       var SKIDAY_KAGURA = "https://www.princehotels.co.jp/ski/kagura/livecamera/";
       var R17_SOURCE = "https://www.live-cam.pref.niigata.jp/text/select.php?area=2&class=1";
+      var MINAMI_SOURCE = "https://www.live-cam.pref.niigata.jp/text/camera_select.php?form=1&city=19&area=2&class=1&highway=";
       var KANETSU_SOURCE = "https://www.driveplaza.com/traffic/camera/shinetsu_kanetsudo.html";
+      var MINAKAMI_SOURCE = "http://157.112.102.76/";
+      var MLIT_SOURCE = "https://www.ktr.mlit.go.jp/river/cctv/";
+      var GUNMA_SOURCE = "https://www.kendobousai-gunma.jp/";
 
       var PANELS = {
         slope: {
@@ -599,7 +626,7 @@
               sourceUrl: SKIDAY_KAGURA,
               cams: [
                 { type: "skiday", name: "かぐらエリア", place: "かぐらエリア", sub: "かぐらスキー場", elev: 1380, imei: "869223046913016", sourceUrl: SKIDAY_KAGURA, sourceName: "プリンススノーリゾート公式（SKIDAY）" },
-                { type: "skiday", name: "田代エリア", place: "田代エリア", sub: "田代ロープウェー山頂駅", elev: 1413, imei: "865036047347198", sourceUrl: SKIDAY_KAGURA, sourceName: "プリンススノーリゾート公式（SKIDAY）", stopped: true },
+                { type: "skiday", name: "田代エリア", place: "田代エリア", sub: "田代ロープウェー山頂駅", elev: 1413, imei: "865036047347198", sourceUrl: SKIDAY_KAGURA, sourceName: "プリンススノーリゾート公式（SKIDAY）" },
                 { type: "skiday", name: "みつまたエリア", place: "みつまたエリア", sub: "第1高速リフト沿い", elev: 804, imei: "865036047347867", sourceUrl: SKIDAY_KAGURA, sourceName: "プリンススノーリゾート公式（SKIDAY）" },
                 { type: "skiday", name: "ホテル前", place: "苗場 ホテル前", sub: "苗場プリンスホテル前", elev: 900, imei: "869223047442742", sourceUrl: SKIDAY_KAGURA, sourceName: "プリンススノーリゾート公式（SKIDAY）" },
                 { type: "skiday", name: "大斜面ゲレンデ", place: "苗場 大斜面ゲレンデ", sub: "大斜面ゲレンデ付近", elev: 1518, imei: "869223047452949", sourceUrl: SKIDAY_KAGURA, sourceName: "プリンススノーリゾート公式（SKIDAY）" },
@@ -636,7 +663,7 @@
           intro: null,
           groups: [
             {
-              title: "国道17号",
+              title: "湯沢町の道路",
               sourceName: "にいがたLIVEカメラ（新潟県）",
               sourceUrl: R17_SOURCE,
               cams: [
@@ -648,6 +675,32 @@
                 { type: "still", name: "湯沢IC入口", place: "湯沢IC入口", sub: "207.1KP・湯沢IC入口交差点", elevLabel: "標高約360m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/932008.jpg", sourceUrl: R17_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" },
                 { type: "still", name: "奈良山", place: "奈良山", sub: "208.1KP", elevLabel: "標高約350m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/932504.jpg", sourceUrl: R17_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" },
                 { type: "still", name: "堀切", place: "堀切", sub: "210.7KP・湯沢町湯沢", elevLabel: "標高約340m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/932505.jpg", sourceUrl: R17_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" }
+              ]
+            }
+          ],
+          links: null
+        },
+        minami: {
+          intro: null,
+          groups: [
+            {
+              title: "南魚沼市の道路",
+              sourceName: "にいがたLIVEカメラ（新潟県）",
+              sourceUrl: MINAMI_SOURCE,
+              cams: [
+                { type: "still", name: "塩沢", place: "塩沢", sub: "国道17号・南魚沼市塩沢", elevLabel: "標高約300m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/932007.jpg", sourceUrl: MINAMI_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" },
+                { type: "still", name: "美佐島", place: "美佐島", sub: "国道17号・南魚沼市美佐島", elevLabel: "標高約160m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/932006.jpg", sourceUrl: MINAMI_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" },
+                { type: "still", name: "南田中", place: "南田中", sub: "国道17号・南魚沼市南田中", elevLabel: "標高約200m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/932506.jpg", sourceUrl: MINAMI_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" },
+                { type: "still", name: "六日町", place: "六日町", sub: "国道17号・南魚沼市六日町", elevLabel: "標高約165m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/732607.jpg", sourceUrl: MINAMI_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" },
+                { type: "still", name: "四十日", place: "四十日", sub: "国道17号・南魚沼市四十日", elevLabel: "標高約185m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/732608.jpg", sourceUrl: MINAMI_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" },
+                { type: "still", name: "五日町", place: "五日町", sub: "国道17号・南魚沼市五日町", elevLabel: "標高約185m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/932601.jpg", sourceUrl: MINAMI_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" },
+                { type: "still", name: "五箇", place: "五箇", sub: "国道17号・南魚沼市五箇", elevLabel: "標高約160m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/732605.jpg", sourceUrl: MINAMI_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" },
+                { type: "still", name: "野田", place: "野田", sub: "国道253号・南魚沼市野田", elevLabel: "標高約300m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/noda.jpg", sourceUrl: MINAMI_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" },
+                { type: "still", name: "上野", place: "上野", sub: "国道353号・南魚沼市上野", elevLabel: "標高約430m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/camera_091.jpg", sourceUrl: MINAMI_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" },
+                { type: "still", name: "上関", place: "上関", sub: "国道353号・南魚沼市上関", elevLabel: "標高約240m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/uwaseki.jpg", sourceUrl: MINAMI_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" },
+                { type: "still", name: "六日町・西ノ裏", place: "六日町・西ノ裏", sub: "平石西ノ裏線・JRアンダー付近（南魚沼市六日町）", elevLabel: "標高約165m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/nishinoura.jpg", sourceUrl: MINAMI_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" },
+                { type: "still", name: "大沢山", place: "大沢山", sub: "十日町当間塩沢線（南魚沼市）", elevLabel: "標高約370m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/camera_092.jpg", sourceUrl: MINAMI_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" },
+                { type: "still", name: "一村尾", place: "一村尾", sub: "小千谷大和線・南魚沼市一村尾", elevLabel: "標高約260m", img: "https://www.live-cam.pref.niigata.jp/camera/pc/camera_093.jpg", sourceUrl: MINAMI_SOURCE, sourceName: "にいがたLIVEカメラ（新潟県）" }
               ]
             }
           ],
@@ -665,6 +718,40 @@
                 { type: "still", name: "土樽橋", place: "土樽橋", sub: "関越トンネル〜湯沢IC", elevLabel: "標高約600m", img: "https://cdn-livecamera-pic.drivetraffic.jp/l/NYZ03.jpg", sourceUrl: KANETSU_SOURCE, sourceName: "NEXCO東日本 ドラぷら" },
                 { type: "still", name: "湯沢橋", place: "湯沢橋", sub: "湯沢IC〜塩沢石打IC", elevLabel: "標高約320m", img: "https://cdn-livecamera-pic.drivetraffic.jp/l/NYZ04.jpg", sourceUrl: KANETSU_SOURCE, sourceName: "NEXCO東日本 ドラぷら" },
                 { type: "still", name: "八海橋", place: "八海橋", sub: "六日町IC〜魚沼IC", elevLabel: "標高約230m", img: "https://cdn-livecamera-pic.drivetraffic.jp/l/NYZ05.jpg", sourceUrl: KANETSU_SOURCE, sourceName: "NEXCO東日本 ドラぷら" }
+              ]
+            }
+          ],
+          links: null
+        },
+        minakami: {
+          intro: null,
+          groups: [
+            {
+              title: "みなかみ町の道路",
+              sourceName: "みなかみ町気象情報ライブカメラ",
+              sourceUrl: MINAKAMI_SOURCE,
+              cams: [
+                { type: "still", name: "三国トンネル群馬県側", place: "三国トンネル群馬県側", sub: "国道17号・みなかみ町", elevLabel: "標高約1,081m", img: "https://www.ktr.mlit.go.jp/river/cctv/C01919.jpg", sourceUrl: MLIT_SOURCE, sourceName: "国土交通省 関東地方整備局" },
+                { type: "still", name: "法師大橋", place: "法師大橋", sub: "国道17号・みなかみ町", elevLabel: "標高約960m", img: "https://www.ktr.mlit.go.jp/river/cctv/C01956.jpg", sourceUrl: MLIT_SOURCE, sourceName: "国土交通省 関東地方整備局" },
+                { type: "still", name: "永井", place: "永井", sub: "国道17号・みなかみ町永井", elevLabel: "標高約796m", img: "https://www.ktr.mlit.go.jp/river/cctv/C01911.jpg", sourceUrl: MLIT_SOURCE, sourceName: "国土交通省 関東地方整備局" },
+                { type: "still", name: "猿ヶ京スノーステーション", place: "猿ヶ京", sub: "国道17号・猿ヶ京スノーステーション", elevLabel: "標高約654m", img: "https://www.ktr.mlit.go.jp/river/cctv/C01910.jpg", sourceUrl: MLIT_SOURCE, sourceName: "国土交通省 関東地方整備局" },
+                { type: "probe", name: "大芦", place: "大芦", sub: "みなかみ町・観測所カメラ", elevLabel: "標高約785m", num: "101", sourceUrl: "http://157.112.102.76/detail/detail101.html", sourceName: "みなかみ町気象情報ライブカメラ" },
+                { type: "probe", name: "湯桧曽", place: "湯桧曽", sub: "みなかみ町・観測所カメラ", elevLabel: "標高約676m", num: "113", sourceUrl: "http://157.112.102.76/detail/detail113.html", sourceName: "みなかみ町気象情報ライブカメラ" },
+                { type: "probe", name: "藤原", place: "藤原", sub: "みなかみ町・観測所カメラ", elevLabel: "標高約753m", num: "102", sourceUrl: "http://157.112.102.76/detail/detail102.html", sourceName: "みなかみ町気象情報ライブカメラ" },
+                { type: "probe", name: "大穴", place: "大穴", sub: "みなかみ町・観測所カメラ", elevLabel: "標高約538m", num: "103", sourceUrl: "http://157.112.102.76/detail/detail103.html", sourceName: "みなかみ町気象情報ライブカメラ" },
+                { type: "probe", name: "谷川", place: "谷川", sub: "みなかみ町・観測所カメラ", elevLabel: "標高約566m", num: "104", sourceUrl: "http://157.112.102.76/detail/detail104.html", sourceName: "みなかみ町気象情報ライブカメラ" },
+                { type: "probe", name: "湯原", place: "湯原", sub: "みなかみ町・観測所カメラ", elevLabel: "標高約480m", num: "105", sourceUrl: "http://157.112.102.76/detail/detail105.html", sourceName: "みなかみ町気象情報ライブカメラ" },
+                { type: "probe", name: "猿ヶ京", place: "猿ヶ京", sub: "みなかみ町・観測所カメラ", elevLabel: "標高約617m", num: "106", sourceUrl: "http://157.112.102.76/detail/detail106.html", sourceName: "みなかみ町気象情報ライブカメラ" },
+                { type: "probe", name: "小川", place: "小川", sub: "みなかみ町・観測所カメラ", elevLabel: "標高約479m", num: "110", sourceUrl: "http://157.112.102.76/detail/detail110.html", sourceName: "みなかみ町気象情報ライブカメラ" },
+                { type: "probe", name: "須川", place: "須川", sub: "みなかみ町・観測所カメラ", elevLabel: "標高約545m", num: "107", sourceUrl: "http://157.112.102.76/detail/detail107.html", sourceName: "みなかみ町気象情報ライブカメラ" },
+                { type: "probe", name: "後閑", place: "後閑", sub: "みなかみ町・観測所カメラ", elevLabel: "標高約591m", num: "112", sourceUrl: "http://157.112.102.76/detail/detail112.html", sourceName: "みなかみ町気象情報ライブカメラ" },
+                { type: "probe", name: "布施", place: "布施", sub: "みなかみ町・観測所カメラ", elevLabel: "標高約502m", num: "114", sourceUrl: "http://157.112.102.76/detail/detail114.html", sourceName: "みなかみ町気象情報ライブカメラ" },
+                { type: "probe", name: "新巻", place: "新巻", sub: "みなかみ町・観測所カメラ", elevLabel: "標高約491m", num: "109", sourceUrl: "http://157.112.102.76/detail/detail109.html", sourceName: "みなかみ町気象情報ライブカメラ" },
+                { type: "probe", name: "月夜野", place: "月夜野", sub: "みなかみ町・観測所カメラ", elevLabel: "標高約371m", num: "111", sourceUrl: "http://157.112.102.76/detail/detail111.html", sourceName: "みなかみ町気象情報ライブカメラ" },
+                { type: "probe", name: "入須川", place: "入須川", sub: "みなかみ町・観測所カメラ", elevLabel: "標高約627m", num: "108", sourceUrl: "http://157.112.102.76/detail/detail108.html", sourceName: "みなかみ町気象情報ライブカメラ" },
+                { type: "still", name: "藤原（水上片品線）", place: "藤原（水上片品線）", sub: "水上片品線・みなかみ町藤原", elevLabel: "標高約680m", img: "https://www.kendobousai-gunma.jp/photo/snow/snow232.jpg", sourceUrl: GUNMA_SOURCE, sourceName: "群馬県県土整備部 防災情報" },
+                { type: "still", name: "湯桧曽（国道291号）", place: "湯桧曽（国道291号）", sub: "国道291号・みなかみ町湯桧曽", elevLabel: "標高約568m", img: "https://www.kendobousai-gunma.jp/photo/snow/snow224.jpg", sourceUrl: GUNMA_SOURCE, sourceName: "群馬県県土整備部 防災情報" },
+                { type: "still", name: "赤根トンネル", place: "赤根トンネル", sub: "みなかみ町", elevLabel: "標高約686m", img: "https://www.kendobousai-gunma.jp/photo/snow/snow234.jpg", sourceUrl: GUNMA_SOURCE, sourceName: "群馬県県土整備部 防災情報" }
               ]
             }
           ],
@@ -725,81 +812,65 @@
         }
       }
 
-      /* SKIDAY cameras are NOT shown through the official embed any more:
-         the embed document (skiday.app) sits behind a CDN that answers
-         some PC browsers with a "blocked" page ("ブロックされました。
-         サイト所有者に連絡して問題を解決してください"), while the same
-         embed works in the phone app — an environment-dependent refusal
-         this page cannot fix from inside the iframe. SKIDAY stores the
-         raw camera JPEGs in a public Google Cloud Storage bucket whose
-         JSON list API reflects Access-Control-Allow-Origin for any
-         origin (verified from this build environment), so this page
-         lists the camera's objects for today, picks the newest
-         timestamped file and displays that JPEG straight from
-         storage.googleapis.com — no skiday.app document is ever loaded.
-         File names are JST capture timestamps (YYYYMMDDHHMMSS.jpg), so
-         the newest name is the latest image and its HH:MM is the
-         capture time shown on the card. If nothing is found for today,
-         earlier days are tried one by one up to 14 days back before the
-         camera is treated as stopped. */
-      var GCS_BUCKET = "skiday-livecam-prod.appspot.com";
-      var GCS_LIST = "https://storage.googleapis.com/storage/v1/b/" + GCS_BUCKET + "/o";
-      var GCS_FILE = "https://storage.googleapis.com/" + GCS_BUCKET + "/";
+      /* SKIDAY cameras are shown via the fixed "latest.jpg" URL that
+         images.skiday.app serves for each camera:
+           https://images.skiday.app/skiday-livecam-prod.appspot.com/camera_images/<IMEI>/latest.jpg
+         This used to list the underlying GCS bucket through its JSON
+         API and pick the newest timestamped file, but anonymous bucket
+         listing was disabled (401), which broke all six SKIDAY cameras
+         at once; the image files themselves are still publicly
+         fetchable, and latest.jpg serves the newest frame. latest.jpg
+         is cached for up to 300s (Cache-Control max-age=300), so a
+         cache-buster query is always appended to fetch the freshest
+         copy available. The file name no longer carries the capture
+         time, so the time badge shows the fetch time, same as the road
+         cameras. If latest.jpg fails to load, the card's error handler
+         marks the camera as failed (更新失敗). */
+      var SKIDAY_LATEST = "https://images.skiday.app/skiday-livecam-prod.appspot.com/camera_images/";
 
-      function jstDay(offsetDays) {
-        var d = new Date(Date.now() + 9 * 3600 * 1000 + offsetDays * 86400 * 1000);
-        return "" + d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate());
-      }
-
-      function gcsList(params) {
-        var qs = Object.keys(params).map(function (k) {
-          return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]);
-        }).join("&");
-        return fetch(GCS_LIST + "?" + qs, { cache: "no-store" }).then(function (r) {
-          if (!r.ok) throw new Error("gcs list " + r.status);
-          return r.json();
-        });
-      }
-
-      /* newest plain capture file (basename YYYYMMDDHHMMSS.jpg) among items */
-      function newestCapture(items) {
-        var best = "";
-        (items || []).forEach(function (it) {
-          var base = (it.name || "").split("/").pop();
-          if (/^\d{14}\.jpg$/.test(base) && base > best) best = base;
-        });
-        return best;
-      }
-
-      function findLatestCapture(cam) {
-        var folder = "camera_images/" + cam.imei + "/";
-        function byDay(day) {
-          return gcsList({ prefix: folder + day, fields: "items(name)", maxResults: "200" })
-            .then(function (d) { return newestCapture(d.items); });
-        }
-        function seek(offset) {
-          if (offset < -14) return Promise.resolve("");
-          return byDay(jstDay(offset)).then(function (b) {
-            return b || seek(offset - 1);
-          });
-        }
-        return seek(0);
-      }
-
-      function resolveSkiday(cam, bust) {
+      function resolveSkiday(cam) {
         if (cam.stopped) return;
-        findLatestCapture(cam).then(function (name) {
-          if (!name) {
+        if (cam._img) cam._img.src = SKIDAY_LATEST + cam.imei + "/latest.jpg?t=" + Date.now();
+      }
+
+      /* Minakami town observation cameras: the origin server is HTTP-only,
+         so images are fetched through the HTTPS image proxy weserv. File
+         names are the capture time in 10-minute slots (YYYYMMDDHHMM.jpg,
+         JST) and are not fixed, so starting from the current JST slot
+         floored to 10 minutes, slots are probed one by one up to 18 slots
+         (3 hours) back with throwaway Image objects; the first that loads
+         is shown and its HH:MM becomes the card's time badge. If every
+         slot fails the camera is treated as stopped. Each card probes
+         independently. A sequence token keeps a stale probe from an
+         earlier activation overwriting a newer one. */
+      var WESERV = "https://images.weserv.nl/?url=";
+
+      function townSlotName(offset) {
+        var base = Math.floor((Date.now() + 9 * 3600 * 1000) / 600000) * 600000 - offset * 600000;
+        var d = new Date(base);
+        return "" + d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()) + pad2(d.getUTCHours()) + pad2(d.getUTCMinutes());
+      }
+
+      function probeTownCam(cam) {
+        var seq = (cam._probeSeq = (cam._probeSeq || 0) + 1);
+        function trySlot(i) {
+          if (seq !== cam._probeSeq) return;
+          if (i >= 18) {
             if (cam._card) cam._card.classList.add("is-stopped");
             return;
           }
-          cam._captureTime = name.slice(8, 10) + ":" + name.slice(10, 12);
-          var src = GCS_FILE + "camera_images/" + cam.imei + "/" + name;
-          if (bust) src += "?t=" + Date.now();
-          if (cam._img) cam._img.src = src;
-        }).catch(function () {
-          if (cam._card) cam._card.classList.add("is-stopped");
-        });
+          var name = townSlotName(i);
+          var url = WESERV + "157.112.102.76/liveimages/" + cam.num + "/" + name + ".jpg";
+          var probe = new Image();
+          probe.onload = function () {
+            if (seq !== cam._probeSeq) return;
+            cam._captureTime = name.slice(8, 10) + ":" + name.slice(10, 12);
+            if (cam._img) cam._img.src = url;
+          };
+          probe.onerror = function () { trySlot(i + 1); };
+          probe.src = url;
+        }
+        trySlot(0);
       }
 
       function buildCard(cam, groupTitle) {
@@ -820,7 +891,7 @@
         img.addEventListener("load", function () {
           loading.style.display = "none";
           card.classList.remove("is-stopped");
-          if (cam.type === "skiday" && cam._captureTime) showTime(cam, cam._captureTime);
+          if ((cam.type === "skiday" || cam.type === "probe") && cam._captureTime) showTime(cam, cam._captureTime);
           else setFetchedTime(cam);
         });
         img.addEventListener("error", function () {
@@ -844,8 +915,22 @@
         media.appendChild(time);
         cam._timeEl = time;
 
-        /* center band: shown when the image cannot be fetched */
-        media.appendChild(el("div", "ov-stopped", "更新停止中"));
+        /* center band: shown when the image cannot be fetched, with a
+           note right below it pointing to the original source page */
+        var fail = el("div", "ov-fail");
+        fail.appendChild(el("div", "ov-stopped", "更新失敗"));
+        var note = el("div", "ov-fail-note");
+        if (cam.sourceUrl) {
+          var noteLink = el("a", null, "元リンクから確認して下さい");
+          noteLink.href = cam.sourceUrl;
+          noteLink.target = "_blank";
+          noteLink.rel = "noopener";
+          note.appendChild(noteLink);
+        } else {
+          note.appendChild(el("span", null, "元リンクから確認して下さい"));
+        }
+        fail.appendChild(note);
+        media.appendChild(fail);
 
         var zoom = el("button", "btn-zoom", "拡大");
         zoom.type = "button";
@@ -906,10 +991,20 @@
                 if (!cam.stopped) cam._card.classList.remove("is-stopped");
                 clearFetchedTime(cam);
                 if (cam._loading) cam._loading.style.display = "";
-                resolveSkiday(cam, true);
+                resolveSkiday(cam);
               } else if (!cam._resolved) {
                 cam._resolved = true;
-                resolveSkiday(cam, false);
+                resolveSkiday(cam);
+              }
+            } else if (cam.type === "probe" && cam._img) {
+              if (bust) {
+                cam._card.classList.remove("is-stopped");
+                clearFetchedTime(cam);
+                if (cam._loading) cam._loading.style.display = "";
+                probeTownCam(cam);
+              } else if (!cam._resolved) {
+                cam._resolved = true;
+                probeTownCam(cam);
               }
             } else if (cam.type === "still" && cam._img) {
               if (bust) {
@@ -996,14 +1091,14 @@
         });
       });
 
-      /* swipe to switch tabs: ゲレンデ -> 国道17号 -> 関越道, stops at both ends.
+      /* swipe to switch tabs: ゲレンデ -> 湯沢 -> 関越道 -> 水上 -> 南魚沼, stops at both ends.
          Applies to the content area AND the footer/explanation area below it.
          Touch swipe and PC mouse drag (down -> horizontal move -> release)
          both count. Only a clearly horizontal gesture switches, so vertical
          scrolling is untouched; plain taps/clicks (incl. the 拡大 button and
          image-tap zoom) never reach the distance threshold, and the click
          that follows a real drag is suppressed so it cannot also fire. */
-      var TAB_ORDER = ["slope", "r17", "kanetsu"];
+      var TAB_ORDER = ["slope", "r17", "kanetsu", "minakami", "minami"];
       function stepTab(dir) {
         var i = TAB_ORDER.indexOf(activeTab);
         if (i < 0) return;
@@ -1080,7 +1175,7 @@
       });
 
       /* build all panels (DOM only); media loads on first tab view */
-      ["slope", "r17", "kanetsu"].forEach(buildPanel);
+      ["slope", "r17", "kanetsu", "minakami", "minami"].forEach(buildPanel);
       loadedTabs.slope = true;
       activateMedia("slope", false);
     </script>
